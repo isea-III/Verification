@@ -6,7 +6,7 @@ const PORTAL_CONFIG = {
         apiUrl: "https://script.google.com/macros/s/AKfycbyFHnN4VLG7-nhtJhHBqN6-mFga0oG0uAuyy2LPYdkMzo-Hnd9GyTqFZpu9QyDzoOe5/exec" 
     },
      "btc_nspa": {
-        title: "BootCamp on Network Security Practices and Applications",
+        title: "BootCamp on Network Security Practices and Applications (NSPA 2026)",
         logo: "https://lh3.googleusercontent.com/d/1SsXLLbAhqBYulaHCaagUGlpL1ohl6eGc", // Replace with sample logo
         color: "#8B4599",
         apiUrl: "https://script.google.com/macros/s/AKfycbw29HgGqO-XuaVyoRez6wsalp8KLIajCxtlQDWMTKWSHJZ-ALOXX_Hi63UQXQvq18zK/exec" 
