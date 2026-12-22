@@ -124,7 +124,9 @@ function renderResult(data) {
             
             <div class="actions">
                 
-                <a href="mailto:isea@mnnit.ac.in">isea@mnnit.ac.in</a>
+                <button class="btn" onclick="alert('For any correction requests, please email isea@mnnit.ac.in. Your requested corrections will be made within 2–3 working days.')">
+    Request Correction
+</button>
                 ${data.mergedDocId ? `<a class="btn" href="https://drive.google.com/uc?export=download&id=${data.mergedDocId}" target="_blank">📥 Download Certificate</a>` : ''}
             </div>
         </div>
