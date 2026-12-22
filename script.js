@@ -123,7 +123,8 @@ function renderResult(data) {
             </table>
             
             <div class="actions">
-                <a class="btn btn-warning" href="mailto:isea@mnnit.ac.in">✉️ Request Correction</a>
+                
+                <a href="mailto:isea@mnnit.ac.in">isea@mnnit.ac.in</a>
                 ${data.mergedDocId ? `<a class="btn" href="https://drive.google.com/uc?export=download&id=${data.mergedDocId}" target="_blank">📥 Download Certificate</a>` : ''}
             </div>
         </div>
