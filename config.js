@@ -5,6 +5,12 @@ const PORTAL_CONFIG = {
         color: "#004a99",
         apiUrl: "https://script.google.com/macros/s/AKfycbyFHnN4VLG7-nhtJhHBqN6-mFga0oG0uAuyy2LPYdkMzo-Hnd9GyTqFZpu9QyDzoOe5/exec" 
     },
+     "sample_event": {
+        title: "Joint Hackthon 2026 NIT Allahabad & NIT Kurukshetra",
+        logo: "https://lh3.googleusercontent.com/d/1SsXLLbAhqBYulaHCaagUGlpL1ohl6eGc", // Replace with sample logo
+        color: "#8B4513",
+        apiUrl: "https://script.google.com/macros/s/AKfycbw29HgGqO-XuaVyoRez6wsalp8KLIajCxtlQDWMTKWSHJZ-ALOXX_Hi63UQXQvq18zK/exec" 
+    },
     "sample_event": {
         title: "Joint Hackthon 2026 NIT Allahabad & NIT Kurukshetra",
         logo: "https://lh3.googleusercontent.com/d/1SsXLLbAhqBYulaHCaagUGlpL1ohl6eGc", // Replace with sample logo
