@@ -112,25 +112,17 @@ function renderResult(data) {
            
  <div class="status">✓ CERTIFICATE VERIFIED</div>
 
-            <table>
-                <tr><td>Name</td><td>${display(data.name)}</td></tr>
-
-                <tr><td>Institute</td><td>${display(data.institute)}</td></tr>
-
-                <tr><td>Certificate Number</td><td>${display(data.certificateNo)}</td></tr>
-
-                <tr><td>Email</td><td>${display(data.email)}</td></tr>
-
-                <tr><td>Department</td><td>${display(data.department)}</td></tr>
-
-                <tr><td>Designation</td><td>${display(data.designation)}</td></tr>
-
-                <tr><td>Document ID</td><td>${display(documentId)}</td></tr>
-
-                <tr><td>Role</td><td>${display(data.role)}</td></tr>
-
-                <tr><td>Certificate Created On</td><td>${display(timestamp)}</td></tr>
-            </table>
+<table>
+    <tr><td>Name</td><td>${data.name || 'N/A'}</td></tr>
+    <tr><td>Institute</td><td>${data.institute || 'N/A'}</td></tr>
+    <tr><td>Certificate Number</td><td>${data.certificateNo || 'N/A'}</td></tr>
+    <tr><td>Email</td><td>${data.email || 'N/A'}</td></tr>
+    <tr><td>Department</td><td>${data.department || 'N/A'}</td></tr>
+    <tr><td>Designation</td><td>${data.designation || 'N/A'}</td></tr>
+    <tr><td>Document ID</td><td>${data.employeeId || 'N/A'}</td></tr>
+    <tr><td>Role</td><td>${data.role || 'N/A'}</td></tr>
+    <tr><td>Certificate Created On</td><td>${timestamp || 'N/A'}</td></tr>
+</table>
 
             
             <div class="actions">
