@@ -105,7 +105,8 @@ async function verifyCertificate() {
 // Render HTML for results
 function renderResult(data) {
     if (data.found) {
-        const timestamp = data.mergeStatus?.split("Timestamp:")[1]?.trim() || "";
+        const timestamp = String(data.mergedDocLink || "")
+    .match(/Timestamp:\s*([^;\r\n]+)/i)?.[1]?.trim() || "N/A";
 
         document.getElementById("result").innerHTML = `
         <div class="card">
