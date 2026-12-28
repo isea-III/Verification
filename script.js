@@ -103,43 +103,138 @@ async function verifyCertificate() {
 }
 
 // Render HTML for results
+
 function renderResult(data) {
+
     if (data.found) {
-        const timestamp = String(data.mergedDocLink || "")
-    .match(/Timestamp:\s*([^;\r\n]+)/i)?.[1]?.trim() || "N/A";
+
+        // Extract actual file ID from different JSON formats
+        const extractId = (value, allowRaw = true) => {
+
+            const text = String(value ?? "").trim();
+
+            if (allowRaw && /^[A-Za-z0-9_-]+$/.test(text)) {
+                return text;
+            }
+
+            if (!/^https:\/\/(?:drive|docs)\.google\.com\//i.test(text)) {
+                return "";
+            }
+
+            return text.match(
+                /\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i
+            )?.[1] ||
+
+            text.match(
+                /[?&]id=([A-Za-z0-9_-]+)(?:[&#]|$)/i
+            )?.[1] || "";
+        };
+
+        // Support both old and new API responses
+        const documentId =
+            extractId(data.documentId) ||
+            extractId(data.mergedDocId) ||
+            extractId(data.mergedDocUrl, false) ||
+            extractId(data.mergedDocLink, false);
+
+        // Extract AutoCrat timestamp
+        const extractTime = value =>
+            String(value ?? "")
+                .match(/Timestamp:\s*([^;\r\n]+)/i)?.[1]?.trim() || "";
+
+        const timestamp =
+            String(data.createdOn ?? "").trim() ||
+            extractTime(data.mergeStatus) ||
+            extractTime(data.mergedDocLink) ||
+            extractTime(data.mergedDocUrl);
+
+        const employeeId =
+            String(data.employeeId ?? "").trim() === documentId
+                ? ""
+                : data.employeeId;
+
+        // Safe HTML rendering
+        const escapeHTML = value =>
+            String(value ?? "").trim()
+                .replace(/[&<>"']/g, ch => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                })[ch]);
+
+        // Hide rows containing empty data
+        const createRow = (label, value) => {
+
+            const text = String(value ?? "").trim();
+
+            if (!text) return "";
+
+            return `
+                <tr>
+                    <td>${label}</td>
+                    <td>${escapeHTML(text)}</td>
+                </tr>
+            `;
+        };
 
         document.getElementById("result").innerHTML = `
+
         <div class="card">
-           
- <div class="status">✓ CERTIFICATE VERIFIED</div>
 
-<table>
-    <tr><td>Name</td><td>${data.name || 'N/A'}</td></tr>
-    <tr><td>Institute</td><td>${data.institute || 'N/A'}</td></tr>
-    <tr><td>Certificate Number</td><td>${data.certificateNo || 'N/A'}</td></tr>
-    <tr><td>Email</td><td>${data.email || 'N/A'}</td></tr>
-    <tr><td>Department</td><td>${data.department || 'N/A'}</td></tr>
-    <tr><td>Designation</td><td>${data.designation || 'N/A'}</td></tr>
-    <tr><td>Document ID</td><td>${data.employeeId || 'N/A'}</td></tr>
-    <tr><td>Role</td><td>${data.role || 'N/A'}</td></tr>
-    <tr><td>Certificate Created On</td><td>${timestamp || 'N/A'}</td></tr>
-</table>
+            <div class="status">✓ CERTIFICATE VERIFIED</div>
 
-            
+            <table>
+                ${createRow("Name", data.name)}
+                ${createRow("Institute", data.institute)}
+                ${createRow("Certificate Number", data.certificateNo)}
+                ${createRow("Email", data.email)}
+                ${createRow("Department", data.department)}
+                ${createRow("Designation", data.designation)}
+                ${createRow("Employee ID", employeeId)}
+                ${createRow("Document ID", documentId)}
+                ${createRow("Role", data.role)}
+                ${createRow("Certificate Created On", timestamp)}
+            </table>
+
             <div class="actions">
-                
-                <button class="btn" onclick="alert('For any correction requests, please email isea@mnnit.ac.in. Your requested corrections will be made within 2–3 working days.')">
-    Request Correction
-</button>
-                ${data.mergedDocId ? `<a class="btn" href="https://drive.google.com/uc?export=download&id=${data.mergedDocId}" target="_blank">📥 Download Certificate</a>` : ''}
+
+                <button class="btn"
+                    onclick="alert('For any correction requests, please email isea@mnnit.ac.in. Your requested corrections will be made within 2–3 working days.')">
+
+                    Request Correction
+
+                </button>
+
+                ${documentId ? `
+
+                    <a class="btn"
+                       href="https://drive.google.com/uc?export=download&id=${encodeURIComponent(documentId)}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                       📥 Download Certificate
+
+                    </a>
+
+                ` : ''}
+
             </div>
+
         </div>
         `;
+
     } else {
+
         document.getElementById("result").innerHTML = `
-        <div class="card">
-            <div class="notfound">❌ Certificate Number Not Found</div>
-        </div>
+
+            <div class="card">
+                <div class="notfound">
+                    ❌ Certificate Number Not Found
+                </div>
+            </div>
+
         `;
     }
 }
