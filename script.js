@@ -109,18 +109,21 @@ function renderResult(data) {
 
         document.getElementById("result").innerHTML = `
         <div class="card">
-            <div class="status">✓ CERTIFICATE VERIFIED</div>
-            <table>
-                <tr><td>Name</td><td>${data.name || 'N/A'}</td></tr>
-                <tr><td>Institute</td><td>${data.institute || 'N/A'}</td></tr>
-                <tr><td>Certificate Number</td><td>${data.certificateNo || 'N/A'}</td></tr>
-                <tr><td>Email</td><td>${data.email || 'N/A'}</td></tr>
-                <tr><td>Department</td><td>${data.department || 'N/A'}</td></tr>
-                <tr><td>Designation</td><td>${data.designation || 'N/A'}</td></tr>
-                <tr><td>E-ID /E-Topic</td><td>${data.employeeId || 'N/A'}</td></tr>
-                <tr><td>Role</td><td>${data.role || 'N/A'}</td></tr>
-                ${timestamp ? `<tr><td>Created On</td><td>${timestamp}</td></tr>` : ''}
-            </table>
+           
+<div class="status">✓ CERTIFICATE VERIFIED</div>
+
+<table>
+    <tr><td>Name</td><td>${data.name || 'N/A'}</td></tr>
+    <tr><td>Institute</td><td>${data.institute || 'N/A'}</td></tr>
+    <tr><td>Certificate Number</td><td>${data.certificateNo || 'N/A'}</td></tr>
+    <tr><td>Email</td><td>${data.email || 'N/A'}</td></tr>
+    <tr><td>Department</td><td>${data.department || 'N/A'}</td></tr>
+    <tr><td>Designation</td><td>${data.designation || 'N/A'}</td></tr>
+    <tr><td>E-ID</td><td>${data.mergedDocId || 'N/A'}</td></tr>
+    <tr><td>Role</td><td>${data.role || 'N/A'}</td></tr>
+    <tr><td>Certificate Created On</td><td>${timestamp}</td></tr>
+</table>
+
             
             <div class="actions">
                 
