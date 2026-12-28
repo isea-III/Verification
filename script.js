@@ -119,7 +119,7 @@ function renderResult(data) {
     <tr><td>Email</td><td>${data.email || 'N/A'}</td></tr>
     <tr><td>Department</td><td>${data.department || 'N/A'}</td></tr>
     <tr><td>Designation</td><td>${data.designation || 'N/A'}</td></tr>
-    <tr><td>E-ID</td><td>${data.mergedDocId || 'N/A'}</td></tr>
+    <tr><td>Document ID</td><td>${data.mergedDocId || 'N/A'}</td></tr>
     <tr><td>Role</td><td>${data.role || 'N/A'}</td></tr>
     <tr><td>Certificate Created On</td><td>${timestamp}</td></tr>
 </table>
