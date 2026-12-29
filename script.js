@@ -405,5 +405,5 @@ function renderResult(data) {
         `;
 
     }
-}
+
 }
