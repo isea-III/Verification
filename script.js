@@ -104,80 +104,225 @@ async function verifyCertificate() {
 
 // Render HTML for results
 
+
 function renderResult(data) {
 
     if (data.found) {
 
-        // Extract actual file ID from different JSON formats
-        const extractId = (value, allowRaw = true) => {
+
+        /* =============================================
+           EXTRACT GOOGLE DRIVE FILE REFERENCE
+           ============================================= */
+
+        function getDriveReference(value, allowRawId = false) {
 
             const text = String(value ?? "").trim();
 
-            if (allowRaw && /^[A-Za-z0-9_-]+$/.test(text)) {
-                return text;
+            if (!text) return null;
+
+            // Raw Google Drive file ID
+            if (
+                allowRawId &&
+                /^[A-Za-z0-9_-]+$/.test(text) &&
+                !/^(na|none|null|undefined|download|view|pdf|pending|error|certificate|document)$/i.test(text)
+            ) {
+
+                return {
+                    id: text,
+                    key: ""
+                };
             }
 
-            if (!/^https:\/\/(?:drive|docs)\.google\.com\//i.test(text)) {
-                return "";
+            // Accept only trusted Google file URLs
+            if (!/^https:\/\/(?:drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com)\//i.test(text)) {
+
+                return null;
             }
 
-            return text.match(
-                /\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i
-            )?.[1] ||
+            const id =
+                text.match(
+                    /\/d\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i
+                )?.[1] ||
 
-            text.match(
-                /[?&]id=([A-Za-z0-9_-]+)(?:[&#]|$)/i
-            )?.[1] || "";
-        };
+                text.match(
+                    /[?&]id=([A-Za-z0-9_-]+)(?:[&#]|$)/i
+                )?.[1] || "";
 
-        // Support both old and new API responses
-        const documentId =
-            extractId(data.documentId) ||
-            extractId(data.mergedDocId) ||
-            extractId(data.mergedDocUrl, false) ||
-            extractId(data.mergedDocLink, false);
+            const key =
+                text.match(
+                    /[?&]resourcekey=([A-Za-z0-9_-]+)(?:[&#]|$)/i
+                )?.[1] || "";
 
-        // Extract AutoCrat timestamp
-        const extractTime = value =>
+            return id ? { id, key } : null;
+        }
+
+
+        /* =============================================
+           COMPATIBILITY WITH DIFFERENT JSON RESPONSES
+           ============================================= */
+
+        const references = [
+
+            getDriveReference(data.documentId, true),
+
+            getDriveReference(data.documentID, true),
+
+            getDriveReference(data.fileId, true),
+
+            getDriveReference(data.mergedDocId, true),
+
+            getDriveReference(data.mergedDocID, true),
+
+            getDriveReference(data.documentUrl),
+
+            getDriveReference(data.mergedDocUrl),
+
+            getDriveReference(data.mergedDocLink),
+
+            getDriveReference(data.downloadUrl)
+
+        ].filter(Boolean);
+
+
+        // Actual resolved document ID
+        const documentId = references[0]?.id || "";
+
+
+        // Resource key for the same file
+        const suppliedKey =
+            String(data.documentResourceKey ?? "").trim();
+
+        const resourceKey =
+            /^[A-Za-z0-9_-]+$/.test(suppliedKey)
+
+                ? suppliedKey
+
+                : references.find(ref =>
+                    ref.id === documentId && ref.key
+                  )?.key || "";
+
+
+        /* =============================================
+           GENERATE CORRECT DOWNLOAD URL
+           ============================================= */
+
+        let downloadUrl = "";
+
+        if (documentId) {
+
+            const apiReference =
+                getDriveReference(data.downloadUrl);
+
+            // Prefer the download URL returned by Drive
+            if (apiReference?.id === documentId) {
+
+                downloadUrl =
+                    String(data.downloadUrl).trim();
+
+            } else {
+
+                // Fallback for older Apps Script versions
+                downloadUrl =
+                    "https://drive.google.com/uc?export=download&id=" +
+                    encodeURIComponent(documentId);
+            }
+
+            // Include resource key if available
+            if (
+                resourceKey &&
+                !/[?&]resourcekey=/i.test(downloadUrl)
+            ) {
+
+                downloadUrl +=
+                    "&resourcekey=" +
+                    encodeURIComponent(resourceKey);
+            }
+        }
+
+
+        /* =============================================
+           EXTRACT CERTIFICATE CREATION TIMESTAMP
+           ============================================= */
+
+        const extractTimestamp = value =>
+
             String(value ?? "")
                 .match(/Timestamp:\s*([^;\r\n]+)/i)?.[1]?.trim() || "";
 
         const timestamp =
+
             String(data.createdOn ?? "").trim() ||
-            extractTime(data.mergeStatus) ||
-            extractTime(data.mergedDocLink) ||
-            extractTime(data.mergedDocUrl);
+
+            extractTimestamp(data.mergeStatus) ||
+
+            extractTimestamp(data.mergedDocLink) ||
+
+            extractTimestamp(data.mergedDocUrl) ||
+
+            extractTimestamp(data.mergedDocId);
+
+
+        /* =============================================
+           HANDLE EMPLOYEE ID
+           ============================================= */
 
         const employeeId =
+
             String(data.employeeId ?? "").trim() === documentId
+
                 ? ""
+
                 : data.employeeId;
 
-        // Safe HTML rendering
+
+        /* =============================================
+           SAFE HTML DISPLAY
+           ============================================= */
+
         const escapeHTML = value =>
+
             String(value ?? "").trim()
+
                 .replace(/[&<>"']/g, ch => ({
+
                     "&": "&amp;",
                     "<": "&lt;",
                     ">": "&gt;",
                     '"': "&quot;",
                     "'": "&#39;"
+
                 })[ch]);
 
-        // Hide rows containing empty data
+
+        /* =============================================
+           HIDE ROWS WITH EMPTY DATA
+           ============================================= */
+
         const createRow = (label, value) => {
 
-            const text = String(value ?? "").trim();
+            const text =
+                String(value ?? "").trim();
 
-            if (!text) return "";
+            if (!text) {
+
+                return "";
+
+            }
 
             return `
+
                 <tr>
                     <td>${label}</td>
                     <td>${escapeHTML(text)}</td>
                 </tr>
+
             `;
         };
+
+
+        /* =============================================
+           EXISTING CERTIFICATE CARD DESIGN
+           ============================================= */
 
         document.getElementById("result").innerHTML = `
 
@@ -186,19 +331,32 @@ function renderResult(data) {
             <div class="status">✓ CERTIFICATE VERIFIED</div>
 
             <table>
+
                 ${createRow("Name", data.name)}
+
                 ${createRow("Institute", data.institute)}
+
                 ${createRow("Certificate Number", data.certificateNo)}
+
                 ${createRow("Email", data.email)}
+
                 ${createRow("Department", data.department)}
+
                 ${createRow("Designation", data.designation)}
+
                 ${createRow("Employee ID", employeeId)}
+
                 ${createRow("Document ID", documentId)}
+
                 ${createRow("Role", data.role)}
+
                 ${createRow("Certificate Created On", timestamp)}
+
             </table>
 
+
             <div class="actions">
+
 
                 <button class="btn"
                     onclick="alert('For any correction requests, please email isea@mnnit.ac.in. Your requested corrections will be made within 2–3 working days.')">
@@ -207,34 +365,45 @@ function renderResult(data) {
 
                 </button>
 
-                ${documentId ? `
+
+                ${downloadUrl ? `
 
                     <a class="btn"
-                       href="https://drive.google.com/uc?export=download&id=${encodeURIComponent(documentId)}"
+                       href="${escapeHTML(downloadUrl)}"
                        target="_blank"
                        rel="noopener noreferrer">
 
-                       📥 Download Certificate
+                        📥 Download Certificate
 
                     </a>
 
                 ` : ''}
 
+
             </div>
 
         </div>
+
         `;
 
+
     } else {
+
 
         document.getElementById("result").innerHTML = `
 
             <div class="card">
+
                 <div class="notfound">
+
                     ❌ Certificate Number Not Found
+
                 </div>
+
             </div>
 
         `;
+
     }
+}
 }
